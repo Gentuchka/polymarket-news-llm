@@ -1,0 +1,45 @@
+services:
+  app:
+    build: .
+    container_name: polymarket_llm
+    env_file:
+      - .env
+    restart: always
+    depends_on:
+      - redis
+      - qdrant
+    networks:
+      - backend
+    volumes:
+      - .:/app  # чтобы видеть изменения кода (если нужно)
+
+  redis:
+    image: redis
+    container_name: polymarket_redis
+    restart: always
+    networks:
+      - backend
+    ports:
+      - "127.0.0.1:6379:6379"  # exposing Redis port for external access
+    volumes:
+      - redis-data:/data
+
+  qdrant:
+    image: qdrant/qdrant
+    container_name: polymarket_qdrant
+    restart: always
+    networks:
+      - backend
+    ports:
+      - "127.0.0.1:6333:6333"  # если хочешь дебажить через браузер
+    volumes:
+      - qdrant_data:/qdrant/storage  # Mount volume for Qdrant data persistence
+
+networks:
+  backend:
+    driver: bridge
+  
+
+volumes:
+  redis-data:  # Define the redis-data volume
+  qdrant_data:  # Define the qdrant_data volume

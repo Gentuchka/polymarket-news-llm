@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    command: ["python", "main_new.py"]
+    container_name: polymarket_app
+    env_file:
+      - .env
+    restart: always
+    depends_on:
+      - qdrant
+    networks:
+      - backend
+    volumes:
+      - .:/app
+      - sqlite-data:/app/data # persistent SQLite volume
+
+  qdrant:
+    image: qdrant/qdrant
+    container_name: polymarket_qdrant
+    restart: always
+    networks:
+      - backend
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  sqlite-data:
+  qdrant_data:
